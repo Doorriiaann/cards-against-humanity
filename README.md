@@ -24,34 +24,44 @@ In the Proxmox shell (in the web page: your node, then Shell), as root:
 
     bash -c "$(curl -fsSL https://raw.githubusercontent.com/Doorriiaann/cards-against-humanity/main/install.sh)"
 
-This creates a small unprivileged Debian container that starts with the host, and prints the address to open.
+It asks about your setup, one question at a time, and creates nothing until you've checked the answers on the last screen:
+
+- container ID, name, root password, SSH login (off, password or key)
+- disk storage and size, template storage, CPU, memory
+- network bridge, VLAN, IP address (DHCP or fixed, with gateway), IPv6, DNS, search domain, MAC address, MTU, Proxmox firewall
+- game port, start with the host, Pangolin
+
+Press Enter to keep what's filled in. When it's done it prints the address to open. The container is unprivileged and runs
+Debian 13 (Debian 12 on Proxmox 8).
 
 ### Friends outside your home, through Pangolin
 
-Create a site in your Pangolin dashboard, copy its ID and secret, and install with them:
+Create a site in your Pangolin dashboard and copy its ID and secret. Answer yes to the installer's Pangolin question and
+paste them in. If the game is already installed, run the command again and choose "Connect container to Pangolin".
 
-    PANGOLIN_ENDPOINT=https://pangolin.example.com SITE_ID=xxx SITE_SECRET=yyy bash -c "$(curl -fsSL https://raw.githubusercontent.com/Doorriiaann/cards-against-humanity/main/install.sh)"
+Then add a public resource in Pangolin on that site, with the target `http`, `localhost`, port `80` (or the game port you
+chose). Friends open the resource's address; they install nothing.
 
-Then add a public resource in Pangolin on that site, with the target `http`, `localhost`, port `80`. Friends open
-the resource's address; they install nothing.
+Already have a Pangolin site on this network? Answer no, and point a resource at the container's IP and game port.
 
-- Already have the container? Add `UPDATE=120` (your container's ID) to the same command.
-- Already have a Pangolin site on this network? Skip all this and point a resource at the container's IP, port 80.
+### Without the questions
 
-Other settings (static IP, VLAN, storage) are listed at the top of `install.sh` and go in front of the command the same way.
+Put settings in front of the command and add `YES=1`. They're all listed at the top of `install.sh`. Without `YES=1` they
+just pre-fill the questions.
+
+    YES=1 CTID=205 CT_HOSTNAME=cards BRIDGE=vmbr0 VLAN=20 IP=192.168.20.50/24 GATEWAY=192.168.20.1 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Doorriiaann/cards-against-humanity/main/install.sh)"
 
 ### From a copy of this folder
 
-To install your own changed version, run this from a terminal in the folder instead. Settings go before `bash -s`, inside
-the quotes. On Windows use Command Prompt, not PowerShell, and double quotes in place of single ones.
+To install your own changed version, run this from a terminal in the folder instead. This way asks no questions; put
+settings before `bash -s`, inside the quotes. On Windows use Command Prompt, not PowerShell, and double quotes in place of single ones.
 
     ssh root@YOUR-PROXMOX 'bash -s' < install.sh
 
 ## Update
 
-    UPDATE=120 bash -c "$(curl -fsSL https://raw.githubusercontent.com/Doorriiaann/cards-against-humanity/main/install.sh)"
-
-Use your container's ID. This restarts the server, which ends any game in progress.
+Run the install command again and choose "Update the game". This restarts the server, which ends any game in progress.
+Your card packs and settings stay. To skip the menu, put `UPDATE=120` in front, with your container's ID.
 
 ## Card packs
 
