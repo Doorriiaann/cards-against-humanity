@@ -1,0 +1,14 @@
+[Unit]
+Description=Cards Against Humanity party server
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/node /opt/cards/server.js
+Environment=PORT=80
+DynamicUser=yes
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
